@@ -19,6 +19,33 @@ body {
   padding: 1.5rem;
 }
 
+.zip-form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.zip-form label {
+  grid-column: 1 / -1;
+  font-weight: 600;
+}
+
+.zip-form input,
+.zip-form button {
+  border-radius: 8px;
+  border: 1px solid #c9d5e6;
+  padding: 0.6rem 0.75rem;
+  font: inherit;
+}
+
+.zip-form button {
+  background: #0f4aa6;
+  color: #fff;
+  border: 0;
+  cursor: pointer;
+}
+
 .forecast-card,
 .forecast-error {
   background: #ffffff;

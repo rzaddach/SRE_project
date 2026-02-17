@@ -6,6 +6,8 @@ require "net/http"
 class WeatherService
   class ApiError < StandardError; end
 
+  GERMAN_ZIP_CODE_REGEX = /\A\d{5}\z/
+
   WEATHER_CODE_MAP = {
     0 => "Clear sky",
     1 => "Mainly clear",
@@ -29,11 +31,30 @@ class WeatherService
   }.freeze
 
   def forecast_for_hamburg
-    geocoding = fetch_json(geocoding_uri)
-    city = geocoding.fetch("results", []).first
-    raise ApiError, "No location data found for Hamburg" if city.nil?
+    forecast_for_city(name: "Hamburg", country_code: "DE", not_found_message: "No location data found for Hamburg")
+  end
 
-    forecast = fetch_json(forecast_uri(city.fetch("latitude"), city.fetch("longitude")))
+  def forecast_for_zip(zip_code)
+    normalized_zip = zip_code.to_s.strip
+    unless normalized_zip.match?(GERMAN_ZIP_CODE_REGEX)
+      return error_result("Please enter a valid German zip code (5 digits).")
+    end
+
+    forecast_for_city(
+      name: normalized_zip,
+      country_code: "DE",
+      not_found_message: "No location found for zip code #{normalized_zip}."
+    )
+  end
+
+  private
+
+  def forecast_for_city(name:, country_code:, not_found_message:)
+    geocoding = fetch_json(geocoding_uri(name: name, country_code: country_code))
+    city = geocoding.fetch("results", []).first
+    raise ApiError, not_found_message if city.nil?
+
+    forecast = fetch_json(forecast_uri(latitude: city.fetch("latitude"), longitude: city.fetch("longitude")))
     current = forecast.fetch("current")
     daily = forecast.fetch("daily")
 
@@ -53,13 +74,18 @@ class WeatherService
     error_result("Weather forecast is currently unavailable. Please try again later.")
   end
 
-  private
-
-  def geocoding_uri
-    URI("https://geocoding-api.open-meteo.com/v1/search?name=Hamburg&count=1&language=en&format=json&countryCode=DE")
+  def geocoding_uri(name:, country_code:)
+    query = URI.encode_www_form(
+      name: name,
+      count: 1,
+      language: "en",
+      format: "json",
+      countryCode: country_code
+    )
+    URI("https://geocoding-api.open-meteo.com/v1/search?#{query}")
   end
 
-  def forecast_uri(latitude, longitude)
+  def forecast_uri(latitude:, longitude:)
     query = URI.encode_www_form(
       latitude: latitude,
       longitude: longitude,
