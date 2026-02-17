@@ -62,7 +62,7 @@ RSpec.describe WeatherService do
     end
 
     it "returns a friendly error if no location exists for the zip code" do
-      geocoding_response = instance_double("Net::HTTPResponse", code: "200", body: { results: [ ] }.to_json)
+      geocoding_response = instance_double("Net::HTTPResponse", code: "200", body: { results: [] }.to_json)
       allow(Net::HTTP).to receive(:get_response).and_return(geocoding_response)
 
       result = service.forecast_for_zip("99999")
