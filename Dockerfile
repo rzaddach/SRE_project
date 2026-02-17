@@ -24,6 +24,32 @@ ENV RAILS_ENV="production" \
     BUNDLE_JOBS="4" \
     BUNDLE_RETRY="3"
 
+# Development image target for local work.
+# Build with: docker build --target development -t sre-project-dev .
+# Run with:   docker run --rm -it -p 3000:3000 -v "$PWD":/rails sre-project-dev
+FROM docker.io/library/ruby:$RUBY_VERSION-slim AS development
+
+WORKDIR /rails
+
+RUN apt-get update -qq && \
+    apt-get install --no-install-recommends -y build-essential default-libmysqlclient-dev default-mysql-client git libvips pkg-config && \
+    rm -rf /var/lib/apt/lists /var/cache/apt/archives
+
+ENV RAILS_ENV="development" \
+    BUNDLE_DEPLOYMENT="0" \
+    BUNDLE_PATH="/usr/local/bundle" \
+    BUNDLE_WITHOUT="" \
+    BUNDLE_JOBS="4" \
+    BUNDLE_RETRY="3"
+
+COPY Gemfile Gemfile.lock ./
+RUN bundle install
+
+COPY . .
+
+EXPOSE 3000
+CMD ["./bin/rails", "server", "-b", "0.0.0.0", "-p", "3000"]
+
 # Throw-away build stage to reduce size of final image
 FROM base AS build
 
