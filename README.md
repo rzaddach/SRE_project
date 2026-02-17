@@ -20,16 +20,10 @@ bin/rails db:create
 bundle exec rspec
 ```
 
-## Build Docker image locally
-
-```bash
-docker build -t sre-project:local .
-```
-
 ## Local Development via Docker
 
 ```bash
-docker build --target development -t sre-project-dev .
+docker build -t sre-project-dev .
 docker run --rm -it -p 3000:3000 -v "$PWD":/rails \
   -e DATABASE_URL="mysql2://root:password@host.docker.internal:3306/sre_project_development" \
   sre-project-dev
