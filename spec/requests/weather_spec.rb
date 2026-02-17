@@ -5,7 +5,9 @@ require "rails_helper"
 RSpec.describe "Weather", type: :request do
   describe "GET /" do
     it "shows the Hamburg forecast" do
-      allow_any_instance_of(WeatherService).to receive(:forecast_for_hamburg).and_return(
+      weather_service = instance_double(WeatherService)
+      allow(WeatherService).to receive(:new).and_return(weather_service)
+      allow(weather_service).to receive(:forecast_for_hamburg).and_return(
         ok: true,
         location: "Hamburg",
         country: "Germany",
@@ -26,7 +28,9 @@ RSpec.describe "Weather", type: :request do
     end
 
     it "shows a user-friendly error when forecast loading fails" do
-      allow_any_instance_of(WeatherService).to receive(:forecast_for_hamburg).and_return(
+      weather_service = instance_double(WeatherService)
+      allow(WeatherService).to receive(:new).and_return(weather_service)
+      allow(weather_service).to receive(:forecast_for_hamburg).and_return(
         ok: false,
         error: "Weather forecast is currently unavailable. Please try again later."
       )

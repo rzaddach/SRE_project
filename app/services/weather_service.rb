@@ -56,7 +56,7 @@ class WeatherService
   private
 
   def geocoding_uri
-    URI("https://geocoding-api.open-meteo.com/v1/search?name=Hamburg&count=1&language=en&format=json")
+    URI("https://geocoding-api.open-meteo.com/v1/search?name=Hamburg&count=1&language=en&format=json&countryCode=DE")
   end
 
   def forecast_uri(latitude, longitude)
