@@ -13,6 +13,7 @@ RSpec.describe "Weather", type: :request do
     end
 
     it "shows the Hamburg forecast by default" do
+      expect(weather_service).not_to receive(:forecast_for_zip)
       allow(weather_service).to receive(:forecast_for_hamburg).and_return(
         ok: true,
         location: "Hamburg",
@@ -33,10 +34,10 @@ RSpec.describe "Weather", type: :request do
       expect(response.body).to include("8.3 C")
       expect(response.body).to include("name=\"zip_code\"")
       expect(weather_service).to have_received(:forecast_for_hamburg)
-      expect(weather_service).not_to have_received(:forecast_for_zip)
     end
 
     it "shows forecast for zip-code search" do
+      expect(weather_service).not_to receive(:forecast_for_hamburg)
       allow(weather_service).to receive(:forecast_for_zip).with("20095").and_return(
         ok: true,
         location: "Hamburg",
@@ -55,7 +56,6 @@ RSpec.describe "Weather", type: :request do
       expect(response.body).to include("Clear sky")
       expect(response.body).to include("value=\"20095\"")
       expect(weather_service).to have_received(:forecast_for_zip).with("20095")
-      expect(weather_service).not_to have_received(:forecast_for_hamburg)
     end
 
     it "shows a user-friendly error when zip lookup fails" do
