@@ -30,8 +30,8 @@ docker build -t sre-project:local .
 
 You can create and push a Docker image to GHCR (`ghcr.io`) with either of these options:
 
-1. In a PR comment, write: `create imgae`
-2. In a PR comment, write: `create image`
+1. In a PR comment, write: `create docker image`
+2. In a PR comment, write: `/create docker image`
 3. Run the `Create Image` workflow manually in the Actions tab (optional `image_tag` input)
 
 Note: the PR comment command is enabled for PR branches from this repository (not forks).
