@@ -2,6 +2,13 @@
 
 class WeatherController < ApplicationController
   def index
-    @forecast = WeatherService.new.forecast_for_hamburg
+    weather_service = WeatherService.new
+    @zip_code = params[:zip_code].to_s.strip
+
+    @forecast = if params.key?(:zip_code)
+      weather_service.forecast_for_zip(@zip_code)
+    else
+      weather_service.forecast_for_hamburg
+    end
   end
 end

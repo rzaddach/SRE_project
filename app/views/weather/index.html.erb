@@ -1,5 +1,11 @@
 <main class="weather-page">
-  <h1>Hamburg Weather Forecast</h1>
+  <h1>Weather Forecast</h1>
+
+  <form class="zip-form" action="<%= root_path %>" method="get">
+    <label for="zip_code">German zip code</label>
+    <input id="zip_code" name="zip_code" type="text" value="<%= @zip_code %>" placeholder="e.g. 20095" maxlength="5">
+    <button type="submit">Show Forecast</button>
+  </form>
 
   <% if @forecast[:ok] %>
     <section class="forecast-card" aria-live="polite">
