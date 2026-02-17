@@ -24,7 +24,7 @@ RUN apt-get update -qq && \
 ENV RAILS_ENV="development" \
     BUNDLE_DEPLOYMENT="0" \
     BUNDLE_PATH="/usr/local/bundle" \
-    BUNDLE_WITHOUT="" \
+    BUNDLE_WITHOUT="development:test" \
     BUNDLE_FORCE_RUBY_PLATFORM="1" \
     BUNDLE_JOBS="4" \
     BUNDLE_RETRY="3"
