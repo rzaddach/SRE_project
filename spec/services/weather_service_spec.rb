@@ -26,9 +26,9 @@ RSpec.describe WeatherService do
           weather_code: 2
         },
         daily: {
-          weather_code: [3],
-          temperature_2m_max: [10.0],
-          temperature_2m_min: [5.0]
+          weather_code: [ 3 ],
+          temperature_2m_max: [ 10.0 ],
+          temperature_2m_min: [ 5.0 ]
         }
       }.to_json
     end
@@ -92,9 +92,9 @@ RSpec.describe WeatherService do
           weather_code: 999
         },
         daily: {
-          weather_code: [999],
-          temperature_2m_max: [9.0],
-          temperature_2m_min: [4.0]
+          weather_code: [ 999 ],
+          temperature_2m_max: [ 9.0 ],
+          temperature_2m_min: [ 4.0 ]
         }
       }.to_json
       forecast_response = instance_double("Net::HTTPResponse", code: "200", body: unknown_code_forecast)
