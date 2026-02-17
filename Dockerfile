@@ -16,6 +16,7 @@ RUN apt-get update -qq && \
       default-libmysqlclient-dev \
       default-mysql-client \
       git \
+      libyaml-dev \
       libvips \
       pkg-config && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
