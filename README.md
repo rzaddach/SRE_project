@@ -43,3 +43,4 @@ Generated image format:
 
 - `ghcr.io/<owner>/<repo>:pr-<PR_NUMBER>-<SHA7>` for PR comment command
 - `ghcr.io/<owner>/<repo>:manual-<RUN_NUMBER>-<SHA7>` for manual workflow runs
+- Workflow artifact file: `<repo>-<tag>.tar.gz`
