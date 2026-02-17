@@ -1,0 +1,16 @@
+<main class="weather-page">
+  <h1>Hamburg Weather Forecast</h1>
+
+  <% if @forecast[:ok] %>
+    <section class="forecast-card" aria-live="polite">
+      <p><strong>Location:</strong> <%= @forecast[:location] %>, <%= @forecast[:country] %></p>
+      <p><strong>Current condition:</strong> <%= @forecast[:condition] %></p>
+      <p><strong>Current temperature:</strong> <%= @forecast[:temperature_c] %> C</p>
+      <p><strong>Today:</strong> <%= @forecast[:today_summary] %> (<%= @forecast[:today_min_c] %> C to <%= @forecast[:today_max_c] %> C)</p>
+    </section>
+  <% else %>
+    <section class="forecast-error" role="alert">
+      <p><strong>Unable to load forecast:</strong> <%= @forecast[:error] %></p>
+    </section>
+  <% end %>
+</main>
