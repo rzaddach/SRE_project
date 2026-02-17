@@ -8,6 +8,8 @@ RSpec.describe "Weather", type: :request do
 
     before do
       allow(WeatherService).to receive(:new).and_return(weather_service)
+      allow(weather_service).to receive(:forecast_for_hamburg)
+      allow(weather_service).to receive(:forecast_for_zip)
     end
 
     it "shows the Hamburg forecast by default" do
