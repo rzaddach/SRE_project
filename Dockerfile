@@ -12,6 +12,7 @@ WORKDIR /rails
 RUN apt-get update -qq && \
     apt-get install --no-install-recommends -y \
       build-essential \
+      ca-certificates \
       default-libmysqlclient-dev \
       default-mysql-client \
       git \
@@ -23,11 +24,12 @@ ENV RAILS_ENV="development" \
     BUNDLE_DEPLOYMENT="0" \
     BUNDLE_PATH="/usr/local/bundle" \
     BUNDLE_WITHOUT="" \
+    BUNDLE_FORCE_RUBY_PLATFORM="1" \
     BUNDLE_JOBS="4" \
     BUNDLE_RETRY="3"
 
 COPY Gemfile Gemfile.lock ./
-RUN bundle install
+RUN bundle lock --add-platform x86_64-linux && bundle install
 
 COPY . .
 
