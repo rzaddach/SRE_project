@@ -71,5 +71,42 @@ RSpec.describe WeatherService do
         error: "Weather forecast is currently unavailable. Please try again later."
       )
     end
+
+    it "returns a friendly error when geocoding endpoint fails" do
+      geocoding_response = instance_double("Net::HTTPResponse", code: "503", body: "{}")
+      allow(Net::HTTP).to receive(:get_response).and_return(geocoding_response)
+
+      result = service.forecast_for_hamburg
+
+      expect(result).to eq(
+        ok: false,
+        error: "Weather service returned an unexpected response"
+      )
+    end
+
+    it "falls back to unknown weather text for unmapped weather codes" do
+      geocoding_response = instance_double("Net::HTTPResponse", code: "200", body: geocoding_body)
+      unknown_code_forecast = {
+        current: {
+          temperature_2m: 7.0,
+          weather_code: 999
+        },
+        daily: {
+          weather_code: [999],
+          temperature_2m_max: [9.0],
+          temperature_2m_min: [4.0]
+        }
+      }.to_json
+      forecast_response = instance_double("Net::HTTPResponse", code: "200", body: unknown_code_forecast)
+      allow(Net::HTTP).to receive(:get_response).and_return(geocoding_response, forecast_response)
+
+      result = service.forecast_for_hamburg
+
+      expect(result).to include(
+        ok: true,
+        condition: "Unknown weather",
+        today_summary: "Unknown weather"
+      )
+    end
   end
 end
