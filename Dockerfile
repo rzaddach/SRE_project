@@ -35,4 +35,5 @@ RUN bundle lock --add-platform x86_64-linux && bundle install
 COPY . .
 
 EXPOSE 3000
-CMD ["./bin/rails", "server", "-b", "0.0.0.0", "-p", "3000"]
+ENTRYPOINT ["./bin/rails"]
+CMD ["server", "-b", "0.0.0.0", "-p", "3000"]
