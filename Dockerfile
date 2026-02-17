@@ -6,6 +6,7 @@
 
 ARG RUBY_VERSION=3.4.7
 FROM docker.io/library/ruby:$RUBY_VERSION-slim
+ARG BUNDLER_VERSION=2.6.9
 
 WORKDIR /rails
 
@@ -28,6 +29,8 @@ ENV RAILS_ENV="development" \
     BUNDLE_FORCE_RUBY_PLATFORM="1" \
     BUNDLE_JOBS="4" \
     BUNDLE_RETRY="3"
+
+RUN gem install bundler -v "$BUNDLER_VERSION"
 
 COPY Gemfile Gemfile.lock ./
 RUN bundle lock --add-platform x86_64-linux && bundle install
