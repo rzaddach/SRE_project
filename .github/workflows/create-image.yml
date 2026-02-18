@@ -118,15 +118,21 @@ jobs:
       - name: Print image reference
         run: echo "Created image ${{ steps.meta.outputs.image_name }}:${{ steps.meta.outputs.image_tag }}"
 
-      - name: Build and export amd64 image as tar
+      - name: Build and load amd64 image
         run: |
           docker buildx build \
             --platform linux/amd64 \
-            --output type=docker,dest=${{ steps.meta.outputs.archive_base }}-linux-amd64.tar \
+            --load \
             --tag ${{ steps.meta.outputs.image_name }}:${{ steps.meta.outputs.image_tag }}-linux-amd64 \
             --file ./Dockerfile \
             --provenance=false \
             .
+          docker images | grep "${{ steps.meta.outputs.image_name }}"
+
+      - name: Export amd64 image as tar
+        run: |
+          docker save -o ${{ steps.meta.outputs.archive_base }}-linux-amd64.tar \
+            ${{ steps.meta.outputs.image_name }}:${{ steps.meta.outputs.image_tag }}-linux-amd64
           ls -lh ${{ steps.meta.outputs.archive_base }}-linux-amd64.tar
 
       - name: Build and export arm64 image as tar
