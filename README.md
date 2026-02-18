@@ -40,3 +40,8 @@ Generated image format:
 
 - `ghcr.io/<owner>/<repo>:pr-<PR_NUMBER>-<SHA7>` for PR comment command
 - `ghcr.io/<owner>/<repo>:manual-<RUN_NUMBER>-<SHA7>` for manual workflow runs
+
+The workflow also creates a downloadable artifact containing the Docker image as a tar file. You can:
+- Download the artifact from the workflow run page in GitHub Actions
+- Load it locally using: `docker load -i docker-image.tar`
+- Artifacts are retained for 7 days
