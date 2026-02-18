@@ -108,18 +108,28 @@ jobs:
       - name: Print image reference
         run: echo "Created image ${{ steps.meta.outputs.image_name }}:${{ steps.meta.outputs.image_tag }}"
 
-      - name: Export images as platform tar files
-        run: |
-          image_ref="${{ steps.meta.outputs.image_name }}:${{ steps.meta.outputs.image_tag }}"
-          for platform in linux/amd64 linux/arm64; do
-            platform_slug="${platform//\//-}"
-            platform_ref="${image_ref}-${platform_slug}"
-            archive_file="${{ steps.meta.outputs.archive_base }}-${platform_slug}.tar"
-            docker pull --platform "${platform}" "${image_ref}"
-            docker tag "${image_ref}" "${platform_ref}"
-            docker save -o "${archive_file}" "${platform_ref}"
-            ls -lh "${archive_file}"
-          done
+      - name: Build and export amd64 image as tar
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64
+          outputs: type=docker,dest=${{ steps.meta.outputs.archive_base }}-linux-amd64.tar
+          tags: ${{ steps.meta.outputs.image_name }}:${{ steps.meta.outputs.image_tag }}-linux-amd64
+          provenance: false
+
+      - name: Build and export arm64 image as tar
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/arm64
+          outputs: type=docker,dest=${{ steps.meta.outputs.archive_base }}-linux-arm64.tar
+          tags: ${{ steps.meta.outputs.image_name }}:${{ steps.meta.outputs.image_tag }}-linux-arm64
+          provenance: false
+
+      - name: List created tar files
+        run: ls -lh ${{ steps.meta.outputs.archive_base }}-*.tar
 
       - name: Write artifact usage notes
         run: |
