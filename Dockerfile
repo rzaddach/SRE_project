@@ -12,6 +12,7 @@ RUN apt-get update -qq && \
       build-essential \
       default-libmysqlclient-dev \
       default-mysql-client \
+      libyaml-dev \
       pkg-config && \
     rm -rf /var/lib/apt/lists/*
 
