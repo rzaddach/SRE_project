@@ -104,8 +104,8 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build and push image
-        uses: docker/build-push-action@v6
+      - name: Build and push multi-platform image
+        uses: docker/build-push-action@v5
         with:
           context: .
           file: ./Dockerfile
@@ -117,20 +117,26 @@ jobs:
       - name: Print image reference
         run: echo "Created image ${{ steps.meta.outputs.image_name }}:${{ steps.meta.outputs.image_tag }}"
 
-      - name: Build and export amd64 image as tar
-        uses: docker/build-push-action@v6
+      - name: Build and load amd64 image locally
+        uses: docker/build-push-action@v5
         with:
           context: .
           file: ./Dockerfile
           platforms: linux/amd64
-          outputs: type=docker,dest=${{ steps.meta.outputs.archive_base }}-linux-amd64.tar
+          load: true
           tags: ${{ steps.meta.outputs.image_name }}:${{ steps.meta.outputs.image_tag }}-linux-amd64
           provenance: false
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      - name: Save amd64 image as tar
+        run: |
+          docker save -o ${{ steps.meta.outputs.archive_base }}-linux-amd64.tar \
+            ${{ steps.meta.outputs.image_name }}:${{ steps.meta.outputs.image_tag }}-linux-amd64
+          ls -lh ${{ steps.meta.outputs.archive_base }}-linux-amd64.tar
+
       - name: Build and export arm64 image as tar
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v5
         with:
           context: .
           file: ./Dockerfile
