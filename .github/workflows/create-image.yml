@@ -98,5 +98,17 @@ jobs:
           tags: ${{ steps.meta.outputs.image_name }}:${{ steps.meta.outputs.image_tag }}
           provenance: false
 
+      - name: Pull and save image
+        run: |
+          docker pull ${{ steps.meta.outputs.image_name }}:${{ steps.meta.outputs.image_tag }}
+          docker save -o /tmp/docker-image.tar ${{ steps.meta.outputs.image_name }}:${{ steps.meta.outputs.image_tag }}
+
+      - name: Upload image artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: docker-image-${{ steps.meta.outputs.image_tag }}
+          path: /tmp/docker-image.tar
+          retention-days: 7
+
       - name: Print image reference
         run: echo "Created image ${{ steps.meta.outputs.image_name }}:${{ steps.meta.outputs.image_tag }}"
