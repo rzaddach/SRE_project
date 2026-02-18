@@ -82,6 +82,15 @@ jobs:
           echo "image_tag=${final_tag}" >> "$GITHUB_OUTPUT"
           echo "archive_base=${archive_base}" >> "$GITHUB_OUTPUT"
 
+      - name: Debug metadata values
+        run: |
+          echo "Image name: ${{ steps.meta.outputs.image_name }}"
+          echo "Image tag: ${{ steps.meta.outputs.image_tag }}"
+          echo "Archive base: ${{ steps.meta.outputs.archive_base }}"
+          echo "Expected tar files:"
+          echo "  - ${{ steps.meta.outputs.archive_base }}-linux-amd64.tar"
+          echo "  - ${{ steps.meta.outputs.archive_base }}-linux-arm64.tar"
+
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
 
@@ -117,6 +126,8 @@ jobs:
           outputs: type=docker,dest=${{ steps.meta.outputs.archive_base }}-linux-amd64.tar
           tags: ${{ steps.meta.outputs.image_name }}:${{ steps.meta.outputs.image_tag }}-linux-amd64
           provenance: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
       - name: Build and export arm64 image as tar
         uses: docker/build-push-action@v6
@@ -127,9 +138,15 @@ jobs:
           outputs: type=docker,dest=${{ steps.meta.outputs.archive_base }}-linux-arm64.tar
           tags: ${{ steps.meta.outputs.image_name }}:${{ steps.meta.outputs.image_tag }}-linux-arm64
           provenance: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
       - name: List created tar files
-        run: ls -lh ${{ steps.meta.outputs.archive_base }}-*.tar
+        run: |
+          echo "Looking for tar files with pattern: ${{ steps.meta.outputs.archive_base }}-*.tar"
+          ls -lh ${{ steps.meta.outputs.archive_base }}-*.tar || echo "No tar files found with expected pattern"
+          echo "All files in current directory:"
+          ls -lah
 
       - name: Write artifact usage notes
         run: |
