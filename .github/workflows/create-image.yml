@@ -118,35 +118,27 @@ jobs:
       - name: Print image reference
         run: echo "Created image ${{ steps.meta.outputs.image_name }}:${{ steps.meta.outputs.image_tag }}"
 
-      - name: Build and load amd64 image locally
-        uses: docker/build-push-action@v5
-        with:
-          context: .
-          file: ./Dockerfile
-          platforms: linux/amd64
-          load: true
-          tags: ${{ steps.meta.outputs.image_name }}:${{ steps.meta.outputs.image_tag }}-linux-amd64
-          provenance: false
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-
-      - name: Save amd64 image as tar
+      - name: Build and export amd64 image as tar
         run: |
-          docker save -o ${{ steps.meta.outputs.archive_base }}-linux-amd64.tar \
-            ${{ steps.meta.outputs.image_name }}:${{ steps.meta.outputs.image_tag }}-linux-amd64
+          docker buildx build \
+            --platform linux/amd64 \
+            --output type=docker,dest=${{ steps.meta.outputs.archive_base }}-linux-amd64.tar \
+            --tag ${{ steps.meta.outputs.image_name }}:${{ steps.meta.outputs.image_tag }}-linux-amd64 \
+            --file ./Dockerfile \
+            --provenance=false \
+            .
           ls -lh ${{ steps.meta.outputs.archive_base }}-linux-amd64.tar
 
       - name: Build and export arm64 image as tar
-        uses: docker/build-push-action@v5
-        with:
-          context: .
-          file: ./Dockerfile
-          platforms: linux/arm64
-          outputs: type=docker,dest=${{ steps.meta.outputs.archive_base }}-linux-arm64.tar
-          tags: ${{ steps.meta.outputs.image_name }}:${{ steps.meta.outputs.image_tag }}-linux-arm64
-          provenance: false
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+        run: |
+          docker buildx build \
+            --platform linux/arm64 \
+            --output type=docker,dest=${{ steps.meta.outputs.archive_base }}-linux-arm64.tar \
+            --tag ${{ steps.meta.outputs.image_name }}:${{ steps.meta.outputs.image_tag }}-linux-arm64 \
+            --file ./Dockerfile \
+            --provenance=false \
+            .
+          ls -lh ${{ steps.meta.outputs.archive_base }}-linux-arm64.tar
 
       - name: List created tar files
         run: |
@@ -154,6 +146,22 @@ jobs:
           ls -lh ${{ steps.meta.outputs.archive_base }}-*.tar || echo "No tar files found with expected pattern"
           echo "All files in current directory:"
           ls -lah
+
+      - name: Verify tar files exist
+        run: |
+          echo "Verifying tar files exist..."
+          if [ ! -f "${{ steps.meta.outputs.archive_base }}-linux-amd64.tar" ]; then
+            echo "ERROR: amd64 tar file not found!"
+            exit 1
+          fi
+          if [ ! -f "${{ steps.meta.outputs.archive_base }}-linux-arm64.tar" ]; then
+            echo "ERROR: arm64 tar file not found!"
+            exit 1
+          fi
+          echo "Both tar files verified successfully!"
+          echo "File sizes:"
+          du -h ${{ steps.meta.outputs.archive_base }}-linux-amd64.tar
+          du -h ${{ steps.meta.outputs.archive_base }}-linux-arm64.tar
 
       - name: Write artifact usage notes
         run: |
