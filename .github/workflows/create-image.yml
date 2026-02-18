@@ -28,7 +28,7 @@ jobs:
     steps:
       - name: Resolve source ref
         id: source
-        uses: actions/github-script@v7
+        uses: actions/github-script@v8
         with:
           script: |
             const isComment = context.eventName === 'issue_comment'
