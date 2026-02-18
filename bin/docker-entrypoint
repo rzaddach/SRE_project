@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [ "${RAILS_ENV:-development}" != "test" ]; then
+  max_attempts=30
+  attempt=1
+
+  until bundle exec rails db:prepare; do
+    if [ "${attempt}" -ge "${max_attempts}" ]; then
+      echo "Database setup failed after ${max_attempts} attempts."
+      exit 1
+    fi
+
+    echo "Database not ready yet (${attempt}/${max_attempts}). Retrying in 2 seconds..."
+    attempt=$((attempt + 1))
+    sleep 2
+  done
+fi
+
+exec "$@"

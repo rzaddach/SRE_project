@@ -1,0 +1,14 @@
+.git
+.github
+.idea
+log/*
+tmp/*
+tmp/pids/*
+tmp/cache/*
+tmp/storage/*
+storage/*
+vendor/bundle
+node_modules
+coverage
+.byebug_history
+*.swp
