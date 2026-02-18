@@ -25,7 +25,7 @@ RUN apt-get update -qq && \
 ENV RAILS_ENV="development" \
     BUNDLE_DEPLOYMENT="0" \
     BUNDLE_PATH="/usr/local/bundle" \
-    BUNDLE_WITHOUT="development:test" \
+    BUNDLE_WITHOUT="test" \
     BUNDLE_FORCE_RUBY_PLATFORM="1" \
     BUNDLE_JOBS="4" \
     BUNDLE_RETRY="3"
@@ -38,5 +38,5 @@ RUN bundle lock --add-platform x86_64-linux && bundle install
 COPY . .
 
 EXPOSE 3000
-ENTRYPOINT ["./bin/rails"]
-CMD ["server", "-b", "0.0.0.0", "-p", "3000"]
+ENTRYPOINT ["./bin/docker-entrypoint"]
+CMD ["./bin/rails", "server", "-b", "0.0.0.0", "-p", "3000"]
