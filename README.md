@@ -19,24 +19,3 @@ bin/rails db:create
 ```bash
 bundle exec rspec
 ```
-
-## Build Docker image locally
-
-```bash
-docker build -t sre-project:local .
-```
-
-## GitHub Action: Create Image
-
-You can create and push a Docker image to GHCR (`ghcr.io`) with either of these options:
-
-1. In a PR comment, write: `create docker image`
-2. In a PR comment, write: `/create docker image`
-3. Run the `Create Image` workflow manually in the Actions tab (optional `image_tag` input)
-
-Note: the PR comment command is enabled for PR branches from this repository (not forks).
-
-Generated image format:
-
-- `ghcr.io/<owner>/<repo>:pr-<PR_NUMBER>-<SHA7>` for PR comment command
-- `ghcr.io/<owner>/<repo>:manual-<RUN_NUMBER>-<SHA7>` for manual workflow runs
