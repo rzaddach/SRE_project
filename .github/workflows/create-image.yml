@@ -76,11 +76,14 @@ jobs:
 
           input_tag="${{ github.event.inputs.image_tag }}"
           final_tag="${input_tag:-$default_tag}"
-          archive_file="${repo_name}-${final_tag}.tar.gz"
+          archive_base="${repo_name}-${final_tag}"
 
           echo "image_name=${image_name}" >> "$GITHUB_OUTPUT"
           echo "image_tag=${final_tag}" >> "$GITHUB_OUTPUT"
-          echo "archive_file=${archive_file}" >> "$GITHUB_OUTPUT"
+          echo "archive_base=${archive_base}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -97,6 +100,7 @@ jobs:
         with:
           context: .
           file: ./Dockerfile
+          platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ steps.meta.outputs.image_name }}:${{ steps.meta.outputs.image_tag }}
           provenance: false
@@ -104,14 +108,36 @@ jobs:
       - name: Print image reference
         run: echo "Created image ${{ steps.meta.outputs.image_name }}:${{ steps.meta.outputs.image_tag }}"
 
-      - name: Export image as tar.gz
+      - name: Export images as platform tar files
         run: |
-          docker pull "${{ steps.meta.outputs.image_name }}:${{ steps.meta.outputs.image_tag }}"
-          docker save "${{ steps.meta.outputs.image_name }}:${{ steps.meta.outputs.image_tag }}" | gzip > "${{ steps.meta.outputs.archive_file }}"
-          ls -lh "${{ steps.meta.outputs.archive_file }}"
+          image_ref="${{ steps.meta.outputs.image_name }}:${{ steps.meta.outputs.image_tag }}"
+          for platform in linux/amd64 linux/arm64; do
+            platform_slug="${platform//\//-}"
+            platform_ref="${image_ref}-${platform_slug}"
+            archive_file="${{ steps.meta.outputs.archive_base }}-${platform_slug}.tar"
+            docker pull --platform "${platform}" "${image_ref}"
+            docker tag "${image_ref}" "${platform_ref}"
+            docker save -o "${archive_file}" "${platform_ref}"
+            ls -lh "${archive_file}"
+          done
+
+      - name: Write artifact usage notes
+        run: |
+          cat > IMAGE_ARTIFACT_USAGE.txt <<'EOF'
+          Use docker load, not docker import.
+          Example:
+            docker load -i sre-project-<tag>-linux-arm64.tar
+            docker run --rm -p 8080:3000 ghcr.io/<owner>/<repo>:<tag>-linux-arm64
+
+          The image already contains ENTRYPOINT/CMD.
+          Do not override startup with "bundle exec ...", unless debugging intentionally.
+          EOF
 
       - name: Upload image archive
         uses: actions/upload-artifact@v4
         with:
-          name: docker-image-tar-gz
-          path: ${{ steps.meta.outputs.archive_file }}
+          name: docker-image-tars
+          path: |
+            ${{ steps.meta.outputs.archive_base }}-linux-amd64.tar
+            ${{ steps.meta.outputs.archive_base }}-linux-arm64.tar
+            IMAGE_ARTIFACT_USAGE.txt
