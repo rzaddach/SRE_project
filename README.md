@@ -14,6 +14,36 @@ bundle install
 bin/rails db:create
 ```
 
+## Run with Docker Desktop
+
+Start all services (Rails + MySQL):
+
+```bash
+docker compose up --build
+```
+
+Open the app at:
+
+```text
+http://localhost:3000
+```
+
+Useful commands:
+
+```bash
+# Run a one-off Rails command
+docker compose run --rm web bundle exec rails db:migrate
+
+# Run test suite in the container
+docker compose run --rm -e RAILS_ENV=test web bundle exec rspec
+
+# Stop and remove containers
+docker compose down
+
+# Stop and remove containers + DB volume
+docker compose down -v
+```
+
 ## Run tests
 
 ```bash
