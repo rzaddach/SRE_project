@@ -28,6 +28,25 @@ Open the app at:
 http://localhost:3000
 ```
 
+Open Jaeger UI at:
+
+```text
+http://localhost:16686
+```
+
+Verify traces:
+
+```bash
+# Trigger a request to the app
+curl http://localhost:3000
+```
+
+Then in Jaeger UI, search for service:
+
+```text
+sre_project-web
+```
+
 Useful commands:
 
 ```bash
