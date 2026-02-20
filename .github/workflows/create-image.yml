@@ -99,4 +99,20 @@ jobs:
           provenance: false
 
       - name: Print image reference
-        run: echo "Created image ${{ steps.meta.outputs.image_name }}:${{ steps.meta.outputs.image_tag }}"
+        run: |
+          image_ref="${{ steps.meta.outputs.image_name }}:${{ steps.meta.outputs.image_tag }}"
+          echo "Created image ${image_ref}"
+          echo "CI download command:"
+          echo "echo \"\$GITHUB_TOKEN\" | docker login ghcr.io -u \"\$GITHUB_ACTOR\" --password-stdin && docker pull ${image_ref}"
+
+          {
+            echo "## Created Docker Image"
+            echo
+            echo "- Image: \`${image_ref}\`"
+            echo
+            echo "### CI download command"
+            echo
+            echo '```bash'
+            echo "echo \"\$GITHUB_TOKEN\" | docker login ghcr.io -u \"\$GITHUB_ACTOR\" --password-stdin && docker pull ${image_ref}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
