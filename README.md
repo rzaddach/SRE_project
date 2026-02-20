@@ -34,6 +34,18 @@ Open Jaeger UI at:
 http://localhost:16686
 ```
 
+Open Grafana at:
+
+```text
+http://localhost:3001
+```
+
+Default local login:
+
+```text
+admin / admin
+```
+
 Verify traces:
 
 ```bash
@@ -46,6 +58,8 @@ Then in Jaeger UI, search for service:
 ```text
 sre_project-web
 ```
+
+In Grafana, go to `Explore`, select data source `Jaeger`, and search the same service name (`sre_project-web`).
 
 Useful commands:
 
