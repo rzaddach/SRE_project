@@ -59,9 +59,11 @@ docker compose run --rm -e RAILS_ENV=test web bundle exec rspec
 # Stop and remove containers
 docker compose down
 
-# Stop and remove containers + DB volume
+# Stop and remove containers + all persistent volumes (DB + Jaeger traces)
 docker compose down -v
 ```
+
+Jaeger trace data is stored in the Docker volume `jaeger_data`, so traces remain available after container restarts unless volumes are removed.
 
 ## Run tests
 
