@@ -60,6 +60,7 @@ sre_project-web
 ```
 
 In Grafana, go to `Explore`, select data source `Jaeger`, and search the same service name (`sre_project-web`).
+An initial dashboard is auto-provisioned at `Dashboards` -> `SRE Project` -> `SRE Project Tracing`.
 
 Useful commands:
 
