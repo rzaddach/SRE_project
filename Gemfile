@@ -31,7 +31,7 @@ gem "tzinfo-data", platforms: %i[ windows jruby ]
 # Reduces boot times through caching; required in config/boot.rb
 gem "bootsnap", require: false
 gem "opentelemetry-sdk", "~> 1.5"
-gem "opentelemetry-exporter-otlp", "~> 0.30"
+gem "opentelemetry-exporter-otlp", "~> 0.32"
 gem "opentelemetry-instrumentation-all", "~> 0.85"
 
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
